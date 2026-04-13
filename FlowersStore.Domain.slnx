@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="FlowersStore.API/FlowersStore.API.csproj" Id="6a671d8d-dfa2-43bf-b86c-f99eca0d2dee" />
+  <Project Path="FlowersStore.Application/FlowersStore.Application.csproj" Id="61b36e1b-a645-4228-96a1-b6e65129be73" />
+  <Project Path="FlowersStore.Domain/FlowersStore.Domain.csproj" Id="6748090e-f67b-4c3f-bfb7-30900fd9d15c" />
+  <Project Path="FlowersStore.Infrastructure/FlowersStore.Infrastructure.csproj" Id="ab8ca3b7-194c-4fa3-87b7-b85225ff7e4d" />
+  <Project Path="FlowersStore.Tests/FlowersStore.Tests.csproj" Id="99803766-6624-4789-a463-cce04498acd5" />
+</Solution>

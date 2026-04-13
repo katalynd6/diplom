@@ -1,0 +1,1023 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Цветы Прикамья — Склад</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/main.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        :root {
+            --bg-primary: #f3f4f6;
+            --bg-secondary: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --accent: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --sidebar-bg: #ffffff;
+            --sidebar-hover: #f3f4f6;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        body.dark {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border: #374151;
+            --sidebar-bg: #1f2937;
+            --sidebar-hover: #374151;
+        }
+
+        body.green-accent {
+            --accent: #10b981;
+            --accent-hover: #059669;
+        }
+
+        /* Боковое меню */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 72px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            transition: width 0.3s;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+            .sidebar:hover {
+                width: 260px;
+            }
+
+        .sidebar-header {
+            padding: 20px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+            .sidebar-header i {
+                font-size: 28px;
+                color: var(--accent);
+            }
+
+            .sidebar-header span {
+                font-size: 18px;
+                font-weight: 600;
+                white-space: nowrap;
+                opacity: 0;
+                transition: opacity 0.2s;
+            }
+
+        .sidebar:hover .sidebar-header span {
+            opacity: 1;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            list-style: none;
+            padding: 20px 0;
+        }
+
+            .sidebar-menu li {
+                padding: 12px 18px;
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                cursor: pointer;
+                color: var(--text-secondary);
+                transition: all 0.2s;
+                white-space: nowrap;
+            }
+
+                .sidebar-menu li i {
+                    width: 24px;
+                    font-size: 20px;
+                }
+
+                .sidebar-menu li span {
+                    opacity: 0;
+                    transition: opacity 0.2s;
+                }
+
+        .sidebar:hover .sidebar-menu li span {
+            opacity: 1;
+        }
+
+        .sidebar-menu li:hover, .sidebar-menu li.active {
+            background: var(--sidebar-hover);
+            color: var(--accent);
+        }
+
+        .sidebar-footer {
+            padding: 20px 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            white-space: nowrap;
+            margin-bottom: 15px;
+        }
+
+            .user-info i {
+                font-size: 32px;
+                color: var(--accent);
+            }
+
+            .user-info div {
+                opacity: 0;
+                transition: opacity 0.2s;
+            }
+
+        .sidebar:hover .user-info div {
+            opacity: 1;
+        }
+
+        .user-info span {
+            font-weight: 600;
+            font-size: 14px;
+            display: block;
+        }
+
+        .user-info small {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: var(--danger);
+            border: none;
+            padding: 8px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            opacity: 0;
+        }
+
+        .sidebar:hover .logout-btn {
+            opacity: 1;
+        }
+
+        /* Основной контент */
+        .main-content {
+            margin-left: 72px;
+            padding: 16px 20px;
+            height: 100vh;
+            overflow-y: auto;
+            transition: margin-left 0.3s;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-secondary);
+            padding: 6px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .accent-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .accent-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+            .accent-btn.purple {
+                background: #8b5cf6;
+            }
+
+            .accent-btn.green {
+                background: #10b981;
+            }
+
+            .accent-btn.active {
+                border-color: var(--text-primary);
+                transform: scale(1.05);
+            }
+
+        .date-display {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            padding: 6px 14px;
+            border-radius: 40px;
+        }
+
+        /* Календарь в виде кружочков */
+        .top-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .calendar-small {
+            width: 280px;
+            flex-shrink: 0;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 8px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+        /* Стили для компактного календаря с кружочками */
+        .fc .fc-daygrid-day-frame {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 36px;
+        }
+
+        .fc .fc-daygrid-day-number {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+            .fc .fc-daygrid-day-number:hover {
+                background: var(--accent);
+                color: white;
+                transform: scale(1.05);
+            }
+
+        .fc .fc-day-today .fc-daygrid-day-number {
+            background: var(--accent);
+            color: white;
+        }
+
+        .fc .fc-day-other .fc-daygrid-day-number {
+            opacity: 0.4;
+        }
+
+        .fc .fc-daygrid-day {
+            cursor: pointer;
+        }
+
+        .fc .fc-header-toolbar {
+            margin-bottom: 8px !important;
+        }
+
+        .fc .fc-toolbar-title {
+            font-size: 14px !important;
+            font-weight: 600;
+        }
+
+        .fc .fc-button {
+            padding: 4px 8px !important;
+            font-size: 11px !important;
+            background: var(--bg-primary) !important;
+            border-color: var(--border) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .fc .fc-button-active {
+            background: var(--accent) !important;
+            color: white !important;
+        }
+
+        .stats-row {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card-small {
+            background: var(--bg-secondary);
+            border-radius: 14px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stat-icon-small {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+            .stat-icon-small.primary {
+                background: rgba(139,92,246,0.12);
+                color: var(--accent);
+            }
+
+        .stat-info-small h4 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .stat-info-small p {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 280px;
+        }
+
+        .card-header {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .card-header h3 {
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+        .card-body {
+            padding: 10px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .notifications-list, .supplies-list, .expiring-list {
+            font-size: 12px;
+        }
+
+        .notification-item, .supply-item, .expiring-item {
+            padding: 8px 10px;
+            border-left: 3px solid;
+            margin-bottom: 6px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+            .notification-item.warning {
+                border-left-color: var(--warning);
+            }
+
+            .notification-item.danger {
+                border-left-color: var(--danger);
+            }
+
+        .notification-title {
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .notification-message {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+            .data-table th, .data-table td {
+                padding: 8px 6px;
+                text-align: left;
+                border-bottom: 1px solid var(--border);
+            }
+
+        .btn-primary, .btn-secondary, .btn-danger, .btn-sm {
+            border: none;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 3px 8px;
+            font-size: 10px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+            .search-bar input {
+                flex: 1;
+                background: var(--bg-primary);
+                border: 1px solid var(--border);
+                border-radius: 30px;
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+            .form-group label {
+                font-size: 11px;
+                font-weight: 500;
+                margin-bottom: 4px;
+                display: block;
+            }
+
+            .form-group input, .form-group select {
+                width: 100%;
+                padding: 6px 10px;
+                border-radius: 10px;
+                background: var(--bg-primary);
+                border: 1px solid var(--border);
+                font-size: 12px;
+            }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+            .modal.active {
+                display: flex;
+            }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            max-height: 85vh;
+            overflow: auto;
+        }
+
+        .modal-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .page {
+            display: none;
+        }
+
+            .page.active {
+                display: block;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* Окно авторизации с глазом */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 28px;
+            padding: 32px;
+            width: 380px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+            .auth-card h2 {
+                text-align: center;
+                margin-bottom: 24px;
+                color: #333;
+            }
+
+            .auth-card .input-wrapper {
+                position: relative;
+                margin-bottom: 16px;
+            }
+
+            .auth-card input {
+                width: 100%;
+                padding: 12px 40px 12px 16px;
+                border: 2px solid #e0e0e0;
+                border-radius: 40px;
+                font-size: 14px;
+            }
+
+            .auth-card .toggle-password {
+                position: absolute;
+                right: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                cursor: pointer;
+                color: #999;
+            }
+
+            .auth-card button {
+                width: 100%;
+                padding: 12px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border: none;
+                border-radius: 40px;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+            .auth-card .error {
+                color: red;
+                font-size: 12px;
+                text-align: center;
+                margin-top: 12px;
+            }
+
+        .role-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+            .role-badge.admin {
+                background: #8b5cf6;
+                color: white;
+            }
+
+            .role-badge.manager {
+                background: #10b981;
+                color: white;
+            }
+
+            .role-badge.worker {
+                background: #f59e0b;
+                color: white;
+            }
+
+        @media (max-width: 1000px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                height: auto;
+                min-height: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="authOverlay" class="auth-overlay">
+        <div class="auth-card">
+            <h2><i class="fas fa-leaf"></i> Цветы Прикамья</h2>
+            <div class="input-wrapper">
+                <input type="text" id="loginUsername" placeholder="Логин">
+            </div>
+            <div class="input-wrapper">
+                <input type="password" id="loginPassword" placeholder="Пароль">
+                <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+            </div>
+            <button id="loginBtn">Войти</button>
+            <div id="authError" class="error"></div>
+            <div style="margin-top: 20px; font-size: 12px; color: #666; text-align: center;">
+                <p>Тестовые учётные записи:</p>
+                <p>admin / admin123 — Администратор<br>manager / manager123 — Менеджер<br>worker / worker123 — Кладовщик</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" style="display: none;">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header"><i class="fas fa-leaf"></i><span>Цветы Прикамья</span></div>
+            <ul class="sidebar-menu">
+                <li data-page="dashboard" class="active"><i class="fas fa-tachometer-alt"></i><span>Дашборд</span></li>
+                <li data-page="products"><i class="fas fa-boxes"></i><span>Товары</span></li>
+                <li data-page="suppliers"><i class="fas fa-truck"></i><span>Поставщики</span></li>
+                <li data-page="users" id="usersMenuItem" style="display:none;"><i class="fas fa-users"></i><span>Пользователи</span></li>
+                <li data-page="transactions"><i class="fas fa-exchange-alt"></i><span>Операции</span></li>
+                <li data-page="inventory"><i class="fas fa-clipboard-list"></i><span>Инвентаризация</span></li>
+                <li data-page="reports"><i class="fas fa-chart-line"></i><span>Отчёты</span></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info"><i class="fas fa-user-circle"></i><div><span id="userName"></span><small id="userRoleTag"></small></div></div>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Выход</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="top-bar">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i><span>Тёмная</span></div>
+                    <div class="accent-buttons"><div class="accent-btn purple" data-accent="purple"></div><div class="accent-btn green" data-accent="green"></div></div>
+                </div>
+                <div class="date-display" id="currentDate"></div>
+            </div>
+
+            <div class="top-row">
+                <div class="calendar-small"><div id="calendar"></div></div>
+                <div class="stats-row" id="statsRow"></div>
+            </div>
+            <div id="selectedDateReport" style="margin-bottom: 16px;"></div>
+
+            <div id="dashboardPage" class="page active">
+                <div class="dashboard-grid">
+                    <div class="card"><div class="card-header"><h3><i class="fas fa-bell"></i> Уведомления</h3><button class="btn-sm" id="clearNotifBtn">Очистить</button></div><div class="card-body"><div id="notificationsList"></div></div></div>
+                    <div class="card"><div class="card-header"><h3><i class="fas fa-truck"></i> Предстоящие поставки</h3></div><div class="card-body"><div id="upcomingSupplies"></div></div></div>
+                    <div class="card"><div class="card-header"><h3><i class="fas fa-chart-line"></i> Продажи (неделя)</h3></div><div class="card-body"><canvas id="salesChart" height="180"></canvas></div></div>
+                    <div class="card"><div class="card-header"><h3><i class="fas fa-clock"></i> Истекающие товары</h3></div><div class="card-body"><div id="expiringProducts"></div></div></div>
+                </div>
+            </div>
+
+            <div id="productsPage" class="page"><div class="card" style="height: auto; min-height: 500px;"><div class="card-header"><h3>Товары</h3><div><button class="btn-primary" onclick="openProductModal()">+ Добавить</button><button class="btn-secondary" onclick="exportProductsCSV()">📎 Экспорт</button></div></div><div class="card-body"><div class="search-bar"><input type="text" id="searchProductsInput" placeholder="Поиск..."></div><div id="productsTable"></div></div></div></div>
+            <div id="suppliersPage" class="page"><div class="card" style="height: auto;"><div class="card-header"><h3>Поставщики</h3><button class="btn-primary" onclick="openSupplierModal()">+ Добавить</button></div><div class="card-body"><div class="search-bar"><input type="text" id="searchSuppliersInput" placeholder="Поиск..."></div><div id="suppliersTable"></div></div></div></div>
+            <div id="usersPage" class="page"><div class="card" style="height: auto;"><div class="card-header"><h3>Пользователи</h3><button class="btn-primary" onclick="openUserModal()">+ Создать</button></div><div class="card-body"><div id="usersTable"></div></div></div></div>
+            <div id="transactionsPage" class="page"><div class="card" style="height: auto;"><div class="card-header"><h3>Операции</h3><div><button class="btn-primary" onclick="openTransactionModal('receipt')">📥 Поступление</button><button class="btn-primary" onclick="openTransactionModal('sale')">📤 Продажа</button></div></div><div class="card-body"><div id="transactionsTable"></div></div></div></div>
+            <div id="inventoryPage" class="page"><div class="card" style="height: auto;"><div class="card-header"><h3>Инвентаризация</h3><button class="btn-primary" onclick="startInventory()">▶️ Начать</button></div><div class="card-body"><div id="inventoryList"></div></div></div></div>
+            <div id="reportsPage" class="page"><div class="card" style="height: auto;"><div class="card-header"><h3>Отчёты</h3><div><button class="btn-primary" onclick="generateSalesReport()">📊 Построить</button><button class="btn-secondary" onclick="downloadReportExcel()">📎 Excel</button><button class="btn-secondary" onclick="downloadReportPDF()">📄 PDF</button></div></div><div class="card-body"><canvas id="reportChart" height="200"></canvas><div id="reportSummary" style="margin-top: 12px;"></div></div></div></div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal"><div class="modal-content"><div class="modal-header"><h3 id="modalTitle"></h3><span class="modal-close">&times;</span></div><div class="modal-body" id="modalBody"></div><div class="modal-footer"><button class="btn-secondary modal-cancel">Отмена</button><button class="btn-primary modal-save">Сохранить</button></div></div></div>
+
+    <script>
+        // ========== ДАННЫЕ ==========
+        let products = [
+            { id: 1, name: "Розы красные", article: "R001", category: "Цветы", price: 150, quantity: 12, minQuantity: 20, expiryDate: "2025-04-15", supplierId: 1 },
+            { id: 2, name: "Тюльпаны", article: "T002", category: "Цветы", price: 90, quantity: 45, minQuantity: 30, expiryDate: "2025-04-20", supplierId: 2 },
+            { id: 3, name: "Горшок керамический", article: "P003", category: "Горшки", price: 250, quantity: 8, minQuantity: 10, expiryDate: null, supplierId: 3 }
+        ];
+        let suppliers = [
+            { id: 1, name: "Голландские цветы", contactPerson: "Анна", phone: "+7 (495) 123-45-67", rating: 5, isActive: true },
+            { id: 2, name: "Местный питомник", contactPerson: "Сергей", phone: "+7 (342) 234-56-78", rating: 4, isActive: true },
+            { id: 3, name: "Керамика-стиль", contactPerson: "Елена", phone: "+7 (495) 345-67-89", rating: 4, isActive: true }
+        ];
+        let users = [
+            { id: 1, username: "admin", password: "admin123", fullName: "Александра", role: "admin" },
+            { id: 2, username: "manager", password: "manager123", fullName: "Иван Менеджер", role: "manager" },
+            { id: 3, username: "worker", password: "worker123", fullName: "Пётр Кладовщик", role: "worker" }
+        ];
+        let transactions = [
+            { id: 1, type: "Поступление", productId: 1, productName: "Розы красные", quantity: 100, unitPrice: 100, totalAmount: 10000, date: "2025-04-01" },
+            { id: 2, type: "Продажа", productId: 1, productName: "Розы красные", quantity: 30, unitPrice: 150, totalAmount: 4500, date: "2025-04-02" },
+            { id: 3, type: "Продажа", productId: 2, productName: "Тюльпаны", quantity: 20, unitPrice: 90, totalAmount: 1800, date: "2025-04-03" }
+        ];
+        let upcomingSupplies = [{ id: 1, supplier: "Голландские цветы", expectedDate: "2025-04-10", items: ["Розы"] }];
+        let currentUser = null;
+        let currentInventory = null;
+        let salesChart = null, reportChart = null, calendar = null;
+
+        function formatDate(d) { return new Date(d).toLocaleDateString('ru-RU'); }
+        function formatPrice(p) { return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(p); }
+        function showToast(msg, type = 'info') { let t = document.createElement('div'); t.className = `notification-item ${type}`; t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:3000;'; t.innerHTML = `<div class="notification-title">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</div><div class="notification-message">${msg}</div>`; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
+
+        // Глаз для показа пароля
+        document.getElementById('togglePassword')?.addEventListener('click', function () {
+            let input = document.getElementById('loginPassword');
+            if (input.type === 'password') { input.type = 'text'; this.classList.remove('fa-eye'); this.classList.add('fa-eye-slash'); }
+            else { input.type = 'password'; this.classList.remove('fa-eye-slash'); this.classList.add('fa-eye'); }
+        });
+
+        // ========== АВТОРИЗАЦИЯ ==========
+        function checkAuth() {
+            let saved = localStorage.getItem('currentUser');
+            if (saved) { currentUser = JSON.parse(saved); if (currentUser) { document.getElementById('authOverlay').style.display = 'none'; document.getElementById('app').style.display = 'block'; initApp(); return; } }
+            document.getElementById('authOverlay').style.display = 'flex'; document.getElementById('app').style.display = 'none';
+        }
+        document.getElementById('loginBtn').onclick = () => {
+            let u = document.getElementById('loginUsername').value;
+            let p = document.getElementById('loginPassword').value;
+            let user = users.find(uu => uu.username === u && uu.password === p);
+            if (user) { currentUser = user; localStorage.setItem('currentUser', JSON.stringify(user)); checkAuth(); }
+            else { document.getElementById('authError').innerText = 'Неверный логин или пароль'; }
+        };
+        document.getElementById('logoutBtn').onclick = () => { localStorage.removeItem('currentUser'); currentUser = null; checkAuth(); };
+
+        // ========== UI ОБНОВЛЕНИЯ ==========
+        function updateUIByRole() {
+            let isAdmin = currentUser?.role === 'admin';
+            document.getElementById('usersMenuItem').style.display = isAdmin ? 'flex' : 'none';
+            document.getElementById('userName').innerText = currentUser?.fullName || '';
+            document.getElementById('userRoleTag').innerText = currentUser?.role === 'admin' ? 'Администратор' : (currentUser?.role === 'manager' ? 'Менеджер' : 'Кладовщик');
+        }
+        function updateStatsRow() {
+            let low = products.filter(p => p.quantity <= p.minQuantity).length;
+            let expiring = products.filter(p => p.expiryDate && new Date(p.expiryDate) < new Date(Date.now() + 7 * 86400000)).length;
+            let todaySales = transactions.filter(t => t.type === "Продажа" && t.date === new Date().toISOString().slice(0, 10)).reduce((s, t) => s + t.totalAmount, 0);
+            document.getElementById('statsRow').innerHTML = `
+                <div class="stat-card-small"><div class="stat-icon-small primary"><i class="fas fa-boxes"></i></div><div><h4>${products.length}</h4><p>Товаров</p></div></div>
+                <div class="stat-card-small"><div class="stat-icon-small warning"><i class="fas fa-exclamation-triangle"></i></div><div><h4>${low}</h4><p>Малый остаток</p></div></div>
+                <div class="stat-card-small"><div class="stat-icon-small danger"><i class="fas fa-clock"></i></div><div><h4>${expiring}</h4><p>Истекают</p></div></div>
+                <div class="stat-card-small"><div class="stat-icon-small success"><i class="fas fa-ruble-sign"></i></div><div><h4>${formatPrice(todaySales)}</h4><p>Продажи сегодня</p></div></div>`;
+        }
+        function generateNotifications() {
+            let notif = [];
+            products.forEach(p => { if (p.quantity <= p.minQuantity) notif.push({ title: "Малый остаток", message: `${p.name}: ${p.quantity} шт.`, type: "warning" }); });
+            products.forEach(p => { if (p.expiryDate && new Date(p.expiryDate) < new Date(Date.now() + 7 * 86400000)) notif.push({ title: "Истекает срок", message: `${p.name} до ${formatDate(p.expiryDate)}`, type: "warning" }); });
+            let cont = document.getElementById('notificationsList');
+            if (!notif.length) cont.innerHTML = '<div class="empty-state">Нет уведомлений</div>';
+            else cont.innerHTML = notif.map(n => `<div class="notification-item ${n.type}"><div class="notification-title">${n.title}</div><div class="notification-message">${n.message}</div></div>`).join('');
+        }
+        function renderUpcoming() { let c = document.getElementById('upcomingSupplies'); if (!upcomingSupplies.length) c.innerHTML = '<div class="empty-state">Нет поставок</div>'; else c.innerHTML = upcomingSupplies.map(s => `<div class="supply-item info"><div class="notification-title">🚛 ${s.supplier}</div><div class="notification-message">${formatDate(s.expectedDate)}</div></div>`).join(''); }
+        function renderExpiring() { let exp = products.filter(p => p.expiryDate && new Date(p.expiryDate) < new Date(Date.now() + 7 * 86400000)); let c = document.getElementById('expiringProducts'); if (!exp.length) c.innerHTML = '<div class="empty-state">Нет истекающих</div>'; else c.innerHTML = exp.map(p => `<div class="expiring-item warning"><div class="notification-title">⚠️ ${p.name}</div><div class="notification-message">до ${formatDate(p.expiryDate)}</div></div>`).join(''); }
+        function renderSalesChart() {
+            let labels = [], data = []; for (let i = 6; i >= 0; i--) { let d = new Date(); d.setDate(d.getDate() - i); let ds = d.toISOString().slice(0, 10); labels.push(d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })); data.push(transactions.filter(t => t.type === "Продажа" && t.date === ds).reduce((s, t) => s + t.totalAmount, 0)); }
+            let ctx = document.getElementById('salesChart').getContext('2d'); if (salesChart) salesChart.destroy(); salesChart = new Chart(ctx, { type: 'line', data: { labels: labels, datasets: [{ label: 'Продажи (₽)', data: data, borderColor: 'var(--accent)', tension: 0.3, fill: true }] }, options: { responsive: true, maintainAspectRatio: true } });
+        }
+        function renderProductsTable(filter = '') {
+            let filtered = products.filter(p => p.name.toLowerCase().includes(filter.toLowerCase()) || p.article.toLowerCase().includes(filter.toLowerCase()));
+            if (!filtered.length) { document.getElementById('productsTable').innerHTML = '<div class="empty-state">Нет товаров</div>'; return; }
+            let html = '<table class="data-table"><thead><tr><th>Артикул</th><th>Название</th><th>Цена</th><th>Кол-во</th><th>Статус</th><th></th></tr></thead><tbody>';
+            filtered.forEach(p => { html += `<tr><td>${p.article}</td><td>${p.name}</td><td>${formatPrice(p.price)}</td><td>${p.quantity}</td><td>${p.quantity <= p.minQuantity ? '⚠️ Мало' : '✅'}</td><td><button class="btn-sm btn-secondary" onclick="openProductModal(${p.id})">✏️</button> <button class="btn-sm btn-danger" onclick="deleteProduct(${p.id})">🗑️</button></td></tr>`; });
+            html += '</tbody></table>'; document.getElementById('productsTable').innerHTML = html;
+        }
+        function renderSuppliersTable(filter = '') {
+            let filtered = suppliers.filter(s => s.name.toLowerCase().includes(filter.toLowerCase()));
+            if (!filtered.length) { document.getElementById('suppliersTable').innerHTML = '<div class="empty-state">Нет поставщиков</div>'; return; }
+            let html = '<table class="data-table"><thead><tr><th>Название</th><th>Контакт</th><th>Телефон</th><th>Рейтинг</th><th></th></tr></thead><tbody>';
+            filtered.forEach(s => { html += `<tr><td>${s.name}</td><td>${s.contactPerson || '—'}</td><td>${s.phone || '—'}</td><td>${'★'.repeat(s.rating)}${'☆'.repeat(5 - s.rating)}</td><td><button class="btn-sm btn-secondary" onclick="openSupplierModal(${s.id})">✏️</button> <button class="btn-sm btn-danger" onclick="deleteSupplier(${s.id})">🗑️</button></td></tr>`; });
+            html += '</tbody></table>'; document.getElementById('suppliersTable').innerHTML = html;
+        }
+        function renderUsersTable() {
+            let html = '<table class="data-table"><thead><tr><th>Логин</th><th>Имя</th><th>Роль</th><th></th></tr></thead><tbody>';
+            users.forEach(u => { html += `<tr><td>${u.username}</td><td>${u.fullName}</td><td><span class="role-badge ${u.role}">${u.role === 'admin' ? 'Админ' : u.role === 'manager' ? 'Менеджер' : 'Кладовщик'}</span></td><td><button class="btn-sm btn-danger" onclick="deleteUser(${u.id})">🗑️</button></td></tr>`; });
+            html += '</tbody></table>'; document.getElementById('usersTable').innerHTML = html;
+        }
+        function renderTransactionsTable() {
+            if (!transactions.length) { document.getElementById('transactionsTable').innerHTML = '<div class="empty-state">Нет операций</div>'; return; }
+            let html = '<table class="data-table"><thead><tr><th>Дата</th><th>Тип</th><th>Товар</th><th>Кол-во</th><th>Сумма</th></tr></thead><tbody>';
+            transactions.forEach(t => { html += `<tr><td>${formatDate(t.date)}</td><td>${t.type}</td><td>${t.productName}</td><td>${t.quantity}</td><td>${formatPrice(t.totalAmount)}</td></tr>`; });
+            html += '</tbody></table>'; document.getElementById('transactionsTable').innerHTML = html;
+        }
+        function renderInventoryList() {
+            if (!currentInventory) { document.getElementById('inventoryList').innerHTML = '<div class="empty-state">Нет активной инвентаризации. Нажмите "Начать"</div>'; return; }
+            let html = `<div style="margin-bottom:10px;"><strong>Инвентаризация от ${currentInventory.date}</strong> <button class="btn-primary btn-sm" onclick="completeInventory()">Завершить</button></div><table class="data-table"><thead><tr><th>Товар</th><th>Ожидается</th><th>Фактически</th><th></th></tr></thead><tbody>`;
+            currentInventory.items.forEach(item => { html += `<tr><td>${item.productName}</td><td>${item.expectedQuantity}</td><td><input type="number" id="count_${item.productId}" value="${item.actualQuantity}" style="width:70px;"></td><td><button class="btn-sm btn-primary" onclick="countItem(${item.productId})">Подсчитать</button></td></tr>`; });
+            html += '</tbody></table>'; document.getElementById('inventoryList').innerHTML = html;
+        }
+        function countItem(pid) { let val = parseInt(document.getElementById(`count_${pid}`).value); let item = currentInventory.items.find(i => i.productId === pid); if (item) { item.actualQuantity = val; item.isCounted = true; renderInventoryList(); showToast('Подсчитано', 'success'); } }
+        function completeInventory() { if (!currentInventory) return; currentInventory.items.forEach(item => { let prod = products.find(p => p.id === item.productId); if (prod && item.actualQuantity !== item.expectedQuantity) prod.quantity = item.actualQuantity; }); renderProductsTable(); updateStatsRow(); generateNotifications(); currentInventory = null; renderInventoryList(); showToast('Инвентаризация завершена', 'success'); }
+
+        // ========== CRUD ОПЕРАЦИИ ==========
+        function openProductModal(id = null) {
+            let p = id ? products.find(x => x.id === id) : null;
+            let supOpt = suppliers.map(s => `<option value="${s.id}" ${p?.supplierId === s.id ? 'selected' : ''}>${s.name}</option>`).join('');
+            let html = `<form><input type="hidden" id="productId" value="${p?.id || ''}"><div class="form-group"><label>Артикул</label><input id="productArticle" value="${p?.article || ''}" required></div><div class="form-group"><label>Название</label><input id="productName" value="${p?.name || ''}" required></div><div class="form-row"><div class="form-group"><label>Цена</label><input type="number" id="productPrice" value="${p?.price || 0}" step="0.01"></div><div class="form-group"><label>Кол-во</label><input type="number" id="productQuantity" value="${p?.quantity || 0}"></div></div><div class="form-group"><label>Поставщик</label><select id="productSupplierId">${supOpt}</select></div><div class="form-group"><label>Срок годности</label><input type="date" id="productExpiryDate" value="${p?.expiryDate || ''}"></div></form>`;
+            openModal(p ? 'Редактировать товар' : 'Новый товар', html, (close) => {
+                let data = { id: document.getElementById('productId').value, article: document.getElementById('productArticle').value, name: document.getElementById('productName').value, price: parseFloat(document.getElementById('productPrice').value), quantity: parseInt(document.getElementById('productQuantity').value), supplierId: parseInt(document.getElementById('productSupplierId').value), expiryDate: document.getElementById('productExpiryDate').value || null, category: 'Цветы' };
+                if (data.id) { let idx = products.findIndex(x => x.id == data.id); if (idx !== -1) products[idx] = { ...products[idx], ...data, id: parseInt(data.id) }; showToast('Обновлено', 'success'); }
+                else { let newId = Math.max(...products.map(p => p.id), 0) + 1; products.push({ ...data, id: newId }); showToast('Добавлено', 'success'); }
+                renderProductsTable(); updateStatsRow(); generateNotifications(); renderExpiring(); close();
+            });
+        }
+        function deleteProduct(id) { if (confirm('Удалить?')) { products = products.filter(p => p.id !== id); renderProductsTable(); updateStatsRow(); generateNotifications(); renderExpiring(); showToast('Удалено', 'success'); } }
+        function openSupplierModal(id = null) {
+            let s = id ? suppliers.find(x => x.id === id) : null;
+            let html = `<form><input type="hidden" id="supplierId" value="${s?.id || ''}"><div class="form-group"><label>Название</label><input id="supplierName" value="${s?.name || ''}" required></div><div class="form-group"><label>Контакт</label><input id="supplierContact" value="${s?.contactPerson || ''}"></div><div class="form-group"><label>Телефон</label><input id="supplierPhone" value="${s?.phone || ''}"></div><div class="form-group"><label>Рейтинг 1-5</label><input type="number" id="supplierRating" value="${s?.rating || 3}" min="1" max="5"></div></form>`;
+            openModal(s ? 'Редактировать поставщика' : 'Новый поставщик', html, (close) => {
+                let data = { id: document.getElementById('supplierId').value, name: document.getElementById('supplierName').value, contactPerson: document.getElementById('supplierContact').value, phone: document.getElementById('supplierPhone').value, rating: parseInt(document.getElementById('supplierRating').value), isActive: true };
+                if (data.id) { let idx = suppliers.findIndex(x => x.id == data.id); if (idx !== -1) suppliers[idx] = { ...suppliers[idx], ...data, id: parseInt(data.id) }; showToast('Обновлено', 'success'); }
+                else { let newId = Math.max(...suppliers.map(s => s.id), 0) + 1; suppliers.push({ ...data, id: newId }); showToast('Добавлено', 'success'); }
+                renderSuppliersTable(); close();
+            });
+        }
+        function deleteSupplier(id) { if (confirm('Удалить?')) { suppliers = suppliers.filter(s => s.id !== id); renderSuppliersTable(); showToast('Удалено', 'success'); } }
+        function openUserModal() {
+            let html = `<form><div class="form-group"><label>Логин</label><input id="userUsername" required></div><div class="form-group"><label>Пароль</label><input type="password" id="userPassword" required></div><div class="form-group"><label>Имя</label><input id="userFullName"></div><div class="form-group"><label>Роль</label><select id="userRole"><option value="admin">Администратор</option><option value="manager">Менеджер</option><option value="worker">Кладовщик</option></select></div></form>`;
+            openModal('Новый пользователь', html, (close) => {
+                let newUser = { id: Math.max(...users.map(u => u.id), 0) + 1, username: document.getElementById('userUsername').value, password: document.getElementById('userPassword').value, fullName: document.getElementById('userFullName').value, role: document.getElementById('userRole').value };
+                if (newUser.username && newUser.password) { users.push(newUser); renderUsersTable(); showToast('Пользователь создан', 'success'); close(); }
+                else showToast('Заполните логин и пароль', 'error');
+            });
+        }
+        function deleteUser(id) { if (confirm('Удалить пользователя?')) { users = users.filter(u => u.id !== id); renderUsersTable(); showToast('Пользователь удалён', 'success'); } }
+        function openTransactionModal(type) {
+            let prodOpt = products.map(p => `<option value="${p.id}">${p.name} (${p.quantity} шт)</option>`).join('');
+            let typeName = { receipt: 'Поступление', sale: 'Продажа', writeoff: 'Списание' }[type];
+            let html = `<form><div class="form-group"><label>Товар</label><select id="transProd">${prodOpt}</select></div><div class="form-row"><div class="form-group"><label>Кол-во</label><input type="number" id="transQty" value="1"></div><div class="form-group"><label>Цена</label><input type="number" id="transPrice" step="0.01"></div></div><div class="form-group"><label>Контрагент</label><input id="transCounterparty"></div></form>`;
+            openModal(typeName, html, (close) => {
+                let pid = parseInt(document.getElementById('transProd').value);
+                let qty = parseInt(document.getElementById('transQty').value);
+                let price = parseFloat(document.getElementById('transPrice').value);
+                let prod = products.find(p => p.id === pid);
+                if (type === 'sale' && prod.quantity < qty) { showToast('Недостаточно товара', 'error'); return; }
+                let total = qty * price;
+                let newT = { id: Date.now(), type: typeName, productId: pid, productName: prod.name, quantity: qty, unitPrice: price, totalAmount: total, date: new Date().toISOString().slice(0, 10), counterparty: document.getElementById('transCounterparty').value };
+                transactions.unshift(newT);
+                if (type === 'receipt') prod.quantity += qty;
+                else if (type === 'sale') prod.quantity -= qty;
+                else prod.quantity -= qty;
+                renderTransactionsTable(); renderProductsTable(); updateStatsRow(); generateNotifications(); renderExpiring(); renderSalesChart(); showToast('Операция выполнена', 'success'); close();
+            });
+        }
+        function startInventory() { currentInventory = { date: new Date().toISOString().slice(0, 10), items: products.map(p => ({ productId: p.id, productName: p.name, expectedQuantity: p.quantity, actualQuantity: p.quantity, isCounted: false })) }; renderInventoryList(); showToast('Инвентаризация начата', 'success'); }
+        function generateSalesReport() {
+            let salesByDay = {}; transactions.filter(t => t.type === "Продажа").forEach(t => { salesByDay[t.date] = (salesByDay[t.date] || 0) + t.totalAmount; });
+            let labels = Object.keys(salesByDay).sort(), data = labels.map(l => salesByDay[l]);
+            let total = data.reduce((a, b) => a + b, 0), avg = transactions.filter(t => t.type === "Продажа").length;
+            let ctx = document.getElementById('reportChart').getContext('2d');
+            if (reportChart) reportChart.destroy();
+            reportChart = new Chart(ctx, { type: 'bar', data: { labels: labels.map(formatDate), datasets: [{ label: 'Продажи (₽)', data: data, backgroundColor: 'var(--accent)', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: true } });
+            document.getElementById('reportSummary').innerHTML = `<div style="display:flex; gap:15px; margin-top:10px;"><div class="stat-card-small"><div class="stat-icon-small success"><i class="fas fa-chart-line"></i></div><div><h4>${formatPrice(total)}</h4><p>Выручка</p></div></div><div class="stat-card-small"><div class="stat-icon-small primary"><i class="fas fa-receipt"></i></div><div><h4>${avg}</h4><p>Продаж</p></div></div></div>`;
+        }
+        function downloadReportExcel() {
+            let csv = "Дата;Тип;Товар;Кол-во;Сумма\n";
+            transactions.forEach(t => csv += `${t.date};${t.type};${t.productName};${t.quantity};${t.totalAmount}\n`);
+            let blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8' });
+            let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `отчёт_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); showToast('Excel скачан', 'success');
+        }
+        function downloadReportPDF() { showToast('PDF отчёт будет доступен в следующей версии', 'info'); }
+        function exportProductsCSV() {
+            let csv = "Артикул;Название;Цена;Кол-во\n";
+            products.forEach(p => csv += `${p.article};${p.name};${p.price};${p.quantity}\n`);
+            let blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;utf-8' }); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `товары_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); showToast('Экспорт выполнен', 'success');
+        }
+
+        // ========== КАЛЕНДАРЬ (кружочки) ==========
+        function initCalendar() {
+            let el = document.getElementById('calendar');
+            calendar = new FullCalendar.Calendar(el, {
+                initialView: 'dayGridMonth',
+                locale: 'ru',
+                headerToolbar: { left: 'prev,next', center: 'title', right: '' },
+                height: 'auto',
+                dayCellContent: function (info) {
+                    let number = document.createElement('div');
+                    number.className = 'fc-daygrid-day-number';
+                    number.textContent = info.dayNumberText;
+                    return { html: number.outerHTML };
+                },
+                dateClick: (info) => {
+                    let day = info.dateStr;
+                    let dayTrans = transactions.filter(t => t.date === day);
+                    let sales = dayTrans.filter(t => t.type === "Продажа").reduce((s, t) => s + t.totalAmount, 0);
+                    let html = `<div class="day-report"><strong>📅 ${formatDate(day)}</strong><br>💰 Продажи: ${formatPrice(sales)}<br>📋 Операций: ${dayTrans.length}</div>`;
+                    document.getElementById('selectedDateReport').innerHTML = html;
+                },
+                events: transactions.map(t => ({ title: `${t.type}: ${formatPrice(t.totalAmount)}`, start: t.date, color: t.type === 'Продажа' ? 'var(--success)' : 'var(--accent)', display: 'background' }))
+            });
+            calendar.render();
+            // Стилизация дней в кружочки
+            setTimeout(() => {
+                document.querySelectorAll('.fc-daygrid-day-number').forEach(el => {
+                    if (!el.style.borderRadius) el.style.borderRadius = '50%';
+                });
+            }, 100);
+        }
+
+        // ========== ТЕМА, АКЦЕНТ, МОДАЛКИ ==========
+        function openModal(title, body, onSave) {
+            let modal = document.getElementById('modal'), mTitle = document.getElementById('modalTitle'), mBody = document.getElementById('modalBody');
+            let closeBtn = modal.querySelector('.modal-close'), cancelBtn = modal.querySelector('.modal-cancel'), saveBtn = modal.querySelector('.modal-save');
+            mTitle.innerText = title; mBody.innerHTML = body;
+            let close = () => modal.classList.remove('active');
+            saveBtn.onclick = () => { onSave(close); };
+            closeBtn.onclick = close; cancelBtn.onclick = close;
+            modal.classList.add('active');
+        }
+        function initTheme() {
+            let themeBtn = document.getElementById('themeToggle');
+            let isDark = localStorage.getItem('theme') === 'dark';
+            if (isDark) document.body.classList.add('dark');
+            themeBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i><span>Светлая</span>' : '<i class="fas fa-moon"></i><span>Тёмная</span>';
+            themeBtn.onclick = () => { document.body.classList.toggle('dark'); let d = document.body.classList.contains('dark'); localStorage.setItem('theme', d ? 'dark' : 'light'); themeBtn.innerHTML = d ? '<i class="fas fa-sun"></i><span>Светлая</span>' : '<i class="fas fa-moon"></i><span>Тёмная</span>'; showToast(d ? 'Тёмная тема' : 'Светлая тема', 'info'); };
+            let savedAccent = localStorage.getItem('accent');
+            if (savedAccent === 'green') document.body.classList.add('green-accent');
+            document.querySelectorAll('.accent-btn').forEach(btn => { btn.classList.toggle('active', (btn.dataset.accent === 'green' && savedAccent === 'green') || (btn.dataset.accent === 'purple' && savedAccent !== 'green')); btn.onclick = () => { let a = btn.dataset.accent; if (a === 'green') document.body.classList.add('green-accent'); else document.body.classList.remove('green-accent'); localStorage.setItem('accent', a); document.querySelectorAll('.accent-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); showToast(`Акцент ${a === 'green' ? 'зелёный' : 'фиолетовый'}`, 'info'); }; });
+        }
+        function initNavigation() { document.querySelectorAll('.sidebar-menu li').forEach(li => { li.addEventListener('click', () => { let page = li.dataset.page; document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(`${page}Page`).classList.add('active'); document.querySelectorAll('.sidebar-menu li').forEach(l => l.classList.remove('active')); li.classList.add('active'); if (page === 'products') renderProductsTable(); if (page === 'suppliers') renderSuppliersTable(); if (page === 'users') renderUsersTable(); if (page === 'transactions') renderTransactionsTable(); if (page === 'inventory') renderInventoryList(); }); }); }
+        function initApp() {
+            updateUIByRole();
+            initTheme(); initCalendar(); updateStatsRow(); generateNotifications(); renderUpcoming(); renderExpiring(); renderSalesChart(); renderProductsTable(); renderSuppliersTable(); renderUsersTable(); renderTransactionsTable(); initNavigation(); generateSalesReport();
+            document.getElementById('currentDate').innerText = new Date().toLocaleDateString('ru-RU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('searchProductsInput')?.addEventListener('input', (e) => renderProductsTable(e.target.value));
+            document.getElementById('searchSuppliersInput')?.addEventListener('input', (e) => renderSuppliersTable(e.target.value));
+            document.getElementById('clearNotifBtn')?.addEventListener('click', () => { document.getElementById('notificationsList').innerHTML = '<div class="empty-state">Нет уведомлений</div>'; showToast('Очищено', 'success'); });
+            setInterval(() => { document.getElementById('currentDate').innerText = new Date().toLocaleDateString('ru-RU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); }, 60000);
+        }
+        checkAuth();
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+C:\Users\teben\source\repos\FlowersStore.Domain\FlowersStore.Domain\bin\Debug\FlowersStore.Domain.dll
+C:\Users\teben\source\repos\FlowersStore.Domain\FlowersStore.Domain\bin\Debug\FlowersStore.Domain.pdb
+C:\Users\teben\source\repos\FlowersStore.Domain\FlowersStore.Domain\obj\Debug\FlowersStore.Domain.csproj.AssemblyReference.cache
+C:\Users\teben\source\repos\FlowersStore.Domain\FlowersStore.Domain\obj\Debug\FlowersStore.Domain.csproj.CoreCompileInputs.cache
+C:\Users\teben\source\repos\FlowersStore.Domain\FlowersStore.Domain\obj\Debug\FlowersStore.Domain.dll
+C:\Users\teben\source\repos\FlowersStore.Domain\FlowersStore.Domain\obj\Debug\FlowersStore.Domain.pdb

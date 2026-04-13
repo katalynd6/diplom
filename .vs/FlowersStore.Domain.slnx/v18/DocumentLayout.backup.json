@@ -1,0 +1,53 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\teben\\source\\repos\\FlowersStore.Domain\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{6A671D8D-DFA2-43BF-B86C-F99ECA0D2DEE}|FlowersStore.API\\FlowersStore.API.csproj|c:\\users\\teben\\source\\repos\\flowersstore.domain\\flowersstore.api\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{6A671D8D-DFA2-43BF-B86C-F99ECA0D2DEE}|FlowersStore.API\\FlowersStore.API.csproj|solutionrelative:flowersstore.api\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{004be353-6879-467c-9d1e-9ac23cdf6d49}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{4a9b7e51-aa16-11d0-a8c5-00a0c921a4d2}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "index.html",
+              "DocumentMoniker": "C:\\Users\\teben\\source\\repos\\FlowersStore.Domain\\FlowersStore.API\\index.html",
+              "RelativeDocumentMoniker": "FlowersStore.API\\index.html",
+              "ToolTip": "C:\\Users\\teben\\source\\repos\\FlowersStore.Domain\\FlowersStore.API\\index.html",
+              "RelativeToolTip": "FlowersStore.API\\index.html",
+              "ViewState": "AgIAANYDAAAAAAAAAADwv/4DAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2026-04-03T08:01:28.956Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
